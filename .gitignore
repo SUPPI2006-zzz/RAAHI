@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.venv/
+backend/.venv/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+
+# Python caches & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Frontend build, coverage & browser test artifacts
+dist/
+build/
+frontend/dist/
+coverage/
+.vitest/
+playwright-report/
+test-results/
+blob-report/
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files, logs & OS metadata
+*.tmp
+*.temp
+*.log
+.DS_Store
+Thumbs.db

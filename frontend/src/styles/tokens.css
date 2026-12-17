@@ -1,0 +1,72 @@
+/* RAAHI Centralized Design Tokens (Dark & Accessible Light Themes) */
+
+:root,
+[data-theme='dark'] {
+  /* Core Palette */
+  --bg-primary: #080d16;       /* Carbon Navy */
+  --bg-surface: #111b29;       /* Deep Slate */
+  --bg-elevated: #162336;
+  --bg-muted: #0d1522;
+  --border-subtle: #1f3047;
+  --border-strong: #2f4666;
+
+  --text-primary: #f0f5fa;     /* Mist White */
+  --text-secondary: #8294ab;   /* Steel Gray */
+  --text-muted: #647790;
+
+  --accent-active: #00e5ff;    /* Electric Cyan */
+  --accent-active-ink: #04131c;
+  --accent-success: #35e6a6;   /* Mint Green */
+  --accent-success-ink: #041c13;
+  --accent-warning: #ff5c35;   /* Signal Orange */
+  --accent-warning-ink: #1e0803;
+
+  --grid-line: rgba(130, 148, 171, 0.08);
+  --contour-stroke: rgba(0, 229, 255, 0.14);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Component Dimensions & Breakpoints */
+  --rail-width: 224px;
+  --topbar-height: 52px;
+  --mobile-nav-height: 60px;
+
+  /* Motion Timing (direct geometric easing, no spring/bounce) */
+  --ease-direct: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-med: 220ms;
+
+  /* Z-Index Hierarchy */
+  --z-map: 10;
+  --z-overlay: 20;
+  --z-nav: 30;
+  --z-modal: 40;
+  --z-shutter: 50;
+}
+
+[data-theme='light'] {
+  --bg-primary: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e9eff7;
+  --bg-muted: #edf2f8;
+  --border-subtle: #c8d4e3;
+  --border-strong: #8fa3bd;
+
+  --text-primary: #0b1422;
+  --text-secondary: #3f526b;
+  --text-muted: #5a6e87;
+
+  /* Accessible high-contrast accents for light backgrounds */
+  --accent-active: #007799;
+  --accent-active-ink: #ffffff;
+  --accent-success: #0c7a53;
+  --accent-success-ink: #ffffff;
+  --accent-warning: #c83714;
+  --accent-warning-ink: #ffffff;
+
+  --grid-line: rgba(11, 20, 34, 0.06);
+  --contour-stroke: rgba(0, 119, 153, 0.14);
+}

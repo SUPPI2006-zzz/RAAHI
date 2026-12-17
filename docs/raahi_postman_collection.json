@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "RAAHI Campus Navigation API (Phase 4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "List Locations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/locations"
+      }
+    },
+    {
+      "name": "Location Categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/locations/categories"
+      }
+    },
+    {
+      "name": "Get Single Location",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/locations/cse_dept"
+      }
+    },
+    {
+      "name": "Search Locations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/search?q=library"
+      }
+    },
+    {
+      "name": "Get Graph Topology",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/graph"
+      }
+    },
+    {
+      "name": "Shortest Route (Dijkstra)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"main_gate\",\n  \"destination\": \"cse_dept\",\n  \"accessible_only\": false,\n  \"walking_speed\": 1.4,\n  \"trace\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/routes/shortest"
+      }
+    },
+    {
+      "name": "Alternative Routes (Yen k=3)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"main_gate\",\n  \"destination\": \"cse_dept\",\n  \"k\": 3,\n  \"accessible_only\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/routes/alternatives"
+      }
+    },
+    {
+      "name": "Accessible Route",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"central_library\",\n  \"destination\": \"cse_dept\"\n}"
+        },
+        "url": "{{baseUrl}}/api/routes/accessible"
+      }
+    },
+    {
+      "name": "Recalculate Route (Blocked Edge e02)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"main_gate\",\n  \"destination\": \"cse_dept\",\n  \"blocked_edges\": [\"e02\"],\n  \"accessible_only\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/routes/recalculate"
+      }
+    },
+    {
+      "name": "Run BFS",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"main_gate\",\n  \"destination\": \"cse_dept\",\n  \"trace\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/algorithms/bfs"
+      }
+    },
+    {
+      "name": "Run DFS",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"main_gate\",\n  \"destination\": \"cse_dept\",\n  \"trace\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/algorithms/dfs"
+      }
+    },
+    {
+      "name": "Compare Algorithms",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"main_gate\",\n  \"destination\": \"cse_dept\",\n  \"trace\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/algorithms/compare"
+      }
+    }
+  ]
+}

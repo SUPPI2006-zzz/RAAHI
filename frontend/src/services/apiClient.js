@@ -1,0 +1,106 @@
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:5000'
+
+async function requestJson(path, { method = 'GET', body, accessToken, signal } = {}) {
+  const headers = {}
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal,
+  })
+
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) {
+    const message =
+      payload?.error?.message || `Request failed with status ${response.status}`
+    const error = new Error(message)
+    error.code = payload?.error?.code || 'API_ERROR'
+    error.status = response.status
+    throw error
+  }
+  return payload
+}
+
+export const apiClient = {
+  baseUrl: API_BASE_URL,
+
+  getHealth: (signal) => requestJson('/api/health', { signal }),
+
+  getLocations: ({ category, accessible, available, includeIntersections } = {}, signal) => {
+    const params = new URLSearchParams()
+    if (category && category !== 'all') params.set('category', category)
+    if (accessible !== undefined) params.set('accessible', String(accessible))
+    if (available !== undefined) params.set('available', String(available))
+    if (includeIntersections) params.set('include_intersections', 'true')
+    const qs = params.toString()
+    return requestJson(`/api/locations${qs ? `?${qs}` : ''}`, { signal })
+  },
+
+  getCategories: (signal) => requestJson('/api/locations/categories', { signal }),
+
+  getLocation: (locationId, signal) =>
+    requestJson(`/api/locations/${encodeURIComponent(locationId)}`, { signal }),
+
+  searchLocations: (query, { limit = 15 } = {}, signal) => {
+    const params = new URLSearchParams({ q: query || '', limit: String(limit) })
+    return requestJson(`/api/search?${params.toString()}`, { signal })
+  },
+
+  getGraph: (signal) => requestJson('/api/graph', { signal }),
+
+  calculateShortestRoute: (body, signal) =>
+    requestJson('/api/routes/shortest', { method: 'POST', body, signal }),
+
+  calculateAlternativeRoutes: (body, signal) =>
+    requestJson('/api/routes/alternatives', { method: 'POST', body, signal }),
+
+  calculateAccessibleRoute: (body, signal) =>
+    requestJson('/api/routes/accessible', { method: 'POST', body, signal }),
+
+  recalculateRoute: (body, signal) =>
+    requestJson('/api/routes/recalculate', { method: 'POST', body, signal }),
+
+  runAlgorithm: (algorithm, body, signal) =>
+    requestJson(`/api/algorithms/${algorithm}`, { method: 'POST', body, signal }),
+
+  compareAlgorithms: (body, signal) =>
+    requestJson('/api/algorithms/compare', { method: 'POST', body, signal }),
+
+  // Protected personal endpoints
+  getProfile: (accessToken) => requestJson('/api/profile', { accessToken }),
+  updateProfile: (accessToken, body) =>
+    requestJson('/api/profile', { method: 'PATCH', body, accessToken }),
+
+  getFavourites: (accessToken, { limit = 50, offset = 0 } = {}) =>
+    requestJson(`/api/favourites?limit=${limit}&offset=${offset}`, { accessToken }),
+  addFavourite: (accessToken, body) =>
+    requestJson('/api/favourites', { method: 'POST', body, accessToken }),
+  deleteFavourite: (accessToken, id) =>
+    requestJson(`/api/favourites/${id}`, { method: 'DELETE', accessToken }),
+
+  getSavedRoutes: (accessToken, { limit = 50, offset = 0 } = {}) =>
+    requestJson(`/api/saved-routes?limit=${limit}&offset=${offset}`, { accessToken }),
+  saveRoute: (accessToken, body) =>
+    requestJson('/api/saved-routes', { method: 'POST', body, accessToken }),
+  deleteSavedRoute: (accessToken, id) =>
+    requestJson(`/api/saved-routes/${id}`, { method: 'DELETE', accessToken }),
+
+  getHistory: (accessToken, { limit = 50, offset = 0 } = {}) =>
+    requestJson(`/api/history?limit=${limit}&offset=${offset}`, { accessToken }),
+  addHistory: (accessToken, body) =>
+    requestJson('/api/history', { method: 'POST', body, accessToken }),
+  deleteHistory: (accessToken, id) =>
+    requestJson(`/api/history/${id}`, { method: 'DELETE', accessToken }),
+
+  getPreferences: (accessToken) => requestJson('/api/preferences', { accessToken }),
+  updatePreferences: (accessToken, body) =>
+    requestJson('/api/preferences', { method: 'PATCH', body, accessToken }),
+}
