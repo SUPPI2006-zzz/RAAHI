@@ -36,6 +36,7 @@ export default function HistoryPage() {
   const [cloudHistory, setCloudHistory] = useState([])
   const [loading, setLoading] = useState(false)
   const [statusMsg, setStatusMsg] = useState('')
+  const [filterText, setFilterText] = useState('')
 
   useEffect(() => {
     if (!isAuthenticated || !accessToken) return
@@ -47,7 +48,17 @@ export default function HistoryPage() {
       .finally(() => setLoading(false))
   }, [isAuthenticated, accessToken])
 
-  const entries = isAuthenticated ? cloudHistory : guestHistory
+  const entries = useMemo(() => {
+    const base = isAuthenticated ? cloudHistory : guestHistory
+    const q = filterText.trim().toLowerCase()
+    if (!q) return base
+    return base.filter(
+      (item) =>
+        item.source_location_id.toLowerCase().includes(q) ||
+        item.destination_location_id.toLowerCase().includes(q) ||
+        (item.algorithm || '').toLowerCase().includes(q),
+    )
+  }, [isAuthenticated, cloudHistory, guestHistory, filterText])
   const grouped = useMemo(() => groupByDate(entries), [entries])
 
   const handleRecalculate = async (item) => {
@@ -111,6 +122,17 @@ export default function HistoryPage() {
           <span className="font-mono-tech text-xs text-[var(--accent-success)]">{statusMsg}</span>
         )}
       </header>
+
+      <div>
+        <input
+          type="search"
+          aria-label="Filter journey history"
+          value={filterText}
+          onChange={(e) => setFilterText(e.target.value)}
+          placeholder="Filter by building or algorithm..."
+          className="w-full sm:w-80 px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+        />
+      </div>
 
       {loading ? (
         <div className="text-xs font-mono-tech text-[var(--text-secondary)]">Loading history...</div>

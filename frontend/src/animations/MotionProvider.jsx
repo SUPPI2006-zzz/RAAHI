@@ -14,22 +14,30 @@ export function MotionProvider({ children }) {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
+  const motionPreset = preferences.reducedMotion
+    ? 'reduced'
+    : preferences.motionPreset || 'full'
+
   const value = useMemo(
     () => ({
-      reducedMotion: Boolean(preferences.reducedMotion),
+      motionPreset,
+      reducedMotion: motionPreset === 'reduced' || Boolean(preferences.reducedMotion),
+      isRestrained: motionPreset === 'restrained',
       disableDecorative: Boolean(preferences.disableDecorativeAnimations),
       routeAnimationStyle: preferences.routeAnimationStyle || 'marching',
       algorithmSpeed: Number(preferences.algorithmSpeed || 1),
       followReplayCamera: preferences.followReplayCamera !== false,
       isDocumentHidden,
       shouldAnimateDecorative:
+        motionPreset === 'full' &&
         !preferences.reducedMotion &&
         !preferences.disableDecorativeAnimations &&
         !isDocumentHidden,
-      shouldAnimateFunctional: !preferences.reducedMotion && !isDocumentHidden,
+      shouldAnimateFunctional:
+        motionPreset !== 'reduced' && !preferences.reducedMotion && !isDocumentHidden,
       updateMotionSetting: updatePreference,
     }),
-    [preferences, isDocumentHidden, updatePreference],
+    [motionPreset, preferences, isDocumentHidden, updatePreference],
   )
 
   return <MotionContext.Provider value={value}>{children}</MotionContext.Provider>

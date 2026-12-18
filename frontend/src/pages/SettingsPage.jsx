@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { LogOut } from 'lucide-react'
 import MechanicalSelector from '../animations/MechanicalSelector'
-import { PLAYBACK_SPEEDS, ROUTE_ANIMATION_MODES } from '../animations/motionConfig'
+import {
+  MOTION_PRESETS,
+  PLAYBACK_SPEEDS,
+  ROUTE_ANIMATION_MODES,
+} from '../animations/motionConfig'
 import { useTheme } from '../hooks/useTheme'
 import { useNavigation } from '../hooks/useNavigation'
 import { useAuth } from '../hooks/useAuth'
@@ -52,13 +56,15 @@ export default function SettingsPage() {
         />
 
         <MechanicalSelector
-          label="Reduced Motion"
-          value={Boolean(preferences.reducedMotion)}
-          onChange={(val) => handlePatch({ reducedMotion: val }, { reduced_motion: val })}
-          options={[
-            { value: false, label: 'Full Motion' },
-            { value: true, label: 'Reduced' },
-          ]}
+          label="Motion Preset"
+          value={preferences.reducedMotion ? 'reduced' : preferences.motionPreset || 'full'}
+          onChange={(val) =>
+            handlePatch(
+              { motionPreset: val, reducedMotion: val === 'reduced' },
+              { reduced_motion: val === 'reduced' },
+            )
+          }
+          options={MOTION_PRESETS}
         />
 
         <MechanicalSelector

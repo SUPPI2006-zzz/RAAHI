@@ -1,43 +1,47 @@
-/* RAAHI Centralized Design Tokens (Dark & Accessible Light Themes) */
+/* RAAHI Phase 9.1 Centralized Design Tokens (Midnight Atlas Dark & Warm Architectural Light) */
 
 :root,
 [data-theme='dark'] {
   /* Core Palette */
-  --bg-primary: #080d16;       /* Carbon Navy */
-  --bg-surface: #111b29;       /* Deep Slate */
-  --bg-elevated: #162336;
-  --bg-muted: #0d1522;
-  --border-subtle: #1f3047;
-  --border-strong: #2f4666;
+  --bg-primary: #070b14;       /* Midnight Navy */
+  --bg-surface: #0d1626;       /* Deep Ocean */
+  --bg-elevated: #142238;      /* Elevated Ocean */
+  --bg-muted: #0a111e;
+  --border-subtle: #1c2b40;    /* Slate Blue */
+  --border-strong: #2d4363;
 
-  --text-primary: #f0f5fa;     /* Mist White */
-  --text-secondary: #8294ab;   /* Steel Gray */
-  --text-muted: #647790;
+  --text-primary: #f4f7ff;     /* Frost White */
+  --text-secondary: #94a3b8;   /* Muted Silver */
+  --text-muted: #64748b;
 
-  --accent-active: #00e5ff;    /* Electric Cyan */
+  /* Semantic Accents */
+  --accent-active: #00d9ff;    /* Electric Cyan */
   --accent-active-ink: #04131c;
-  --accent-success: #35e6a6;   /* Mint Green */
-  --accent-success-ink: #041c13;
-  --accent-warning: #ff5c35;   /* Signal Orange */
+  --accent-secondary: #0047ff; /* Cobalt Blue */
+  --accent-secondary-ink: #f4f7ff;
+  --accent-success: #36f5a2;   /* Aurora Green */
+  --accent-success-ink: #031d12;
+  --accent-warning: #ff7849;   /* Signal Orange */
   --accent-warning-ink: #1e0803;
 
-  --grid-line: rgba(130, 148, 171, 0.08);
-  --contour-stroke: rgba(0, 229, 255, 0.14);
+  --grid-line: rgba(148, 163, 184, 0.06);
+  --contour-stroke: rgba(0, 217, 255, 0.14);
 
   /* Typography */
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Component Dimensions & Breakpoints */
-  --rail-width: 224px;
-  --topbar-height: 52px;
-  --mobile-nav-height: 60px;
+  /* Component Dimensions */
+  --rail-width: 188px;
+  --topbar-height: 50px;
+  --mobile-nav-height: 58px;
 
-  /* Motion Timing (direct geometric easing, no spring/bounce) */
-  --ease-direct: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --duration-fast: 120ms;
-  --duration-med: 220ms;
+  /* Motion Timing (direct cartographic easing, no spring/bounce) */
+  --ease-direct: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --duration-fast: 140ms;
+  --duration-med: 240ms;
+  --duration-slow: 420ms;
 
   /* Z-Index Hierarchy */
   --z-map: 10;
@@ -48,25 +52,28 @@
 }
 
 [data-theme='light'] {
-  --bg-primary: #f4f7fb;
+  /* Warm Architectural Atlas Light Mode */
+  --bg-primary: #f6f4ef;
   --bg-surface: #ffffff;
-  --bg-elevated: #e9eff7;
-  --bg-muted: #edf2f8;
-  --border-subtle: #c8d4e3;
-  --border-strong: #8fa3bd;
+  --bg-elevated: #eae6dd;
+  --bg-muted: #f0ede6;
+  --border-subtle: #d5cfc2;
+  --border-strong: #9c9484;
 
   --text-primary: #0b1422;
-  --text-secondary: #3f526b;
-  --text-muted: #5a6e87;
+  --text-secondary: #435266;
+  --text-muted: #66758a;
 
-  /* Accessible high-contrast accents for light backgrounds */
+  /* High-Contrast Accessible Accents for Light Atlas */
   --accent-active: #007799;
   --accent-active-ink: #ffffff;
-  --accent-success: #0c7a53;
+  --accent-secondary: #0047ff;
+  --accent-secondary-ink: #ffffff;
+  --accent-success: #0b7a4b;
   --accent-success-ink: #ffffff;
-  --accent-warning: #c83714;
+  --accent-warning: #c84214;
   --accent-warning-ink: #ffffff;
 
-  --grid-line: rgba(11, 20, 34, 0.06);
+  --grid-line: rgba(11, 20, 34, 0.055);
   --contour-stroke: rgba(0, 119, 153, 0.14);
 }

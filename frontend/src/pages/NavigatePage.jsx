@@ -6,15 +6,15 @@ import {
   Bookmark,
   CheckCircle2,
   Navigation,
-  Play,
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react'
 import MechanicalSelector from '../animations/MechanicalSelector'
-import { useMotion } from '../hooks/useMotion'
 import RouteReplay from '../animations/RouteReplay'
-import TextDecode from '../animations/TextDecode'
+import SplitFlap from '../animations/SplitFlap'
+import { PlayPauseMorphIcon } from '../animations/VectorMorphIcon'
 import { useAuth } from '../hooks/useAuth'
+import { useMotion } from '../hooks/useMotion'
 import { useNavigation } from '../hooks/useNavigation'
 import { useTheme } from '../hooks/useTheme'
 import CampusMap from '../maps/CampusMap'
@@ -50,7 +50,6 @@ export default function NavigatePage() {
   const [saveMessage, setSaveMessage] = useState('')
   const [activeStepIndex, setActiveStepIndex] = useState(null)
 
-  // Route Replay state
   const [replayActive, setReplayActive] = useState(false)
   const [replayPlaying, setReplayPlaying] = useState(false)
   const [replayProgress, setReplayProgress] = useState(0)
@@ -62,7 +61,6 @@ export default function NavigatePage() {
       ? displayedRoute?.instructions?.[activeStepIndex] || null
       : null
 
-  // Reset replay if endpoints or route change
   useEffect(() => {
     setReplayActive(false)
     setReplayPlaying(false)
@@ -120,30 +118,24 @@ export default function NavigatePage() {
   const stepCount = displayedRoute?.instructions?.length || 1
 
   return (
-    <div className="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+    <div className="p-4 lg:p-5 max-w-[1600px] mx-auto space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
         <div>
           <h1 className="font-display text-2xl font-bold">Route Planning</h1>
-          <p className="font-mono-tech text-xs text-[var(--text-secondary)]">
-            DIJKSTRA SHORTEST PATH · YEN&apos;S ALTERNATIVES · SIMULATED JOURNEY PREVIEW
+          <p className="text-xs text-[var(--text-secondary)]">
+            Shortest-distance, minimum-hop, accessible, and blocked-pathway recalculation
           </p>
         </div>
         {displayedRoute && (
-          <div className="font-mono-tech text-xs px-3 py-1.5 bg-[var(--bg-surface)] border border-[var(--border-strong)]">
-            DISTANCE:{' '}
-            <TextDecode
-              text={formatDist(displayedRoute.distance_meters)}
-              className="text-[var(--accent-active)] font-semibold"
-            />
-          </div>
+          <SplitFlap value={formatDist(displayedRoute.distance_meters)} className="text-xs" />
         )}
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 space-y-4 h-fit">
           <div className="space-y-3">
             <div>
-              <label htmlFor="nav-source" className="block font-mono-tech text-[11px] uppercase text-[var(--text-secondary)] mb-1">
+              <label htmlFor="nav-source" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                 Starting Location
               </label>
               <select
@@ -162,7 +154,7 @@ export default function NavigatePage() {
               <button
                 type="button"
                 onClick={swapEndpoints}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono-tech uppercase bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
                 <span>Swap</span>
@@ -170,7 +162,7 @@ export default function NavigatePage() {
             </div>
 
             <div>
-              <label htmlFor="nav-dest" className="block font-mono-tech text-[11px] uppercase text-[var(--text-secondary)] mb-1">
+              <label htmlFor="nav-dest" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                 Destination
               </label>
               <select
@@ -209,14 +201,14 @@ export default function NavigatePage() {
 
           <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono-tech text-[11px] uppercase text-[var(--text-secondary)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Temporary Blocked Pathways
               </span>
               {blockedEdges.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setBlockedEdges([])}
-                  className="font-mono-tech text-[10px] uppercase text-[var(--accent-active)] hover:underline cursor-pointer"
+                  className="text-xs text-[var(--accent-active)] hover:underline cursor-pointer"
                 >
                   Reset ({blockedEdges.length})
                 </button>
@@ -243,7 +235,7 @@ export default function NavigatePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pt-2">
+          <div className="flex items-center gap-2 pt-1">
             <button
               type="button"
               onClick={() => {
@@ -262,7 +254,7 @@ export default function NavigatePage() {
                 setActiveStepIndex(null)
                 clearRoute()
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[var(--bg-muted)] border border-[var(--border-strong)] text-xs font-mono-tech uppercase text-[var(--text-secondary)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[var(--bg-muted)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Clear</span>
@@ -302,7 +294,7 @@ export default function NavigatePage() {
             onUnblockEdge={(eid) =>
               setBlockedEdges((prev) => prev.filter((id) => id !== eid))
             }
-            className="h-[340px] sm:h-[400px]"
+            className="h-[380px] sm:h-[440px]"
           />
 
           {replayActive && displayedRoute && (
@@ -340,16 +332,16 @@ export default function NavigatePage() {
 
           {displayedRoute && (
             <div className="bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 space-y-4">
-              <div className="grid grid-cols-3 gap-3 border-b border-[var(--border-subtle)] pb-4 font-mono-tech">
+              <div className="grid grid-cols-3 gap-3 border-b border-[var(--border-subtle)] pb-4">
                 <div>
-                  <div className="text-[10px] uppercase text-[var(--text-muted)]">Distance</div>
-                  <div className="text-lg font-bold text-[var(--accent-active)]">
+                  <div className="text-[11px] text-[var(--text-muted)]">Distance</div>
+                  <div className="font-mono-tech text-lg font-bold text-[var(--accent-active)]">
                     {formatDist(displayedRoute.distance_meters)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase text-[var(--text-muted)]">Est. Walking Time</div>
-                  <div className="text-lg font-bold text-[var(--text-primary)]">
+                  <div className="text-[11px] text-[var(--text-muted)]">Est. Walking Time</div>
+                  <div className="font-mono-tech text-lg font-bold text-[var(--text-primary)]">
                     ~{Math.ceil(displayedRoute.estimated_time_seconds / 60)} min
                     <span className="text-xs text-[var(--text-secondary)] ml-1">
                       ({Math.round(displayedRoute.estimated_time_seconds)}s)
@@ -357,8 +349,8 @@ export default function NavigatePage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase text-[var(--text-muted)]">Segments</div>
-                  <div className="text-lg font-bold text-[var(--accent-success)]">
+                  <div className="text-[11px] text-[var(--text-muted)]">Segments</div>
+                  <div className="font-mono-tech text-lg font-bold text-[var(--accent-success)]">
                     {displayedRoute.connections_count ?? displayedRoute.segment_count}
                   </div>
                 </div>
@@ -366,7 +358,7 @@ export default function NavigatePage() {
 
               {alternatives.length > 1 && (
                 <div className="space-y-1.5">
-                  <div className="font-mono-tech text-[11px] uppercase text-[var(--text-secondary)]">
+                  <div className="text-xs font-medium text-[var(--text-secondary)]">
                     Available Routes ({alternatives.length})
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -384,7 +376,7 @@ export default function NavigatePage() {
                             : 'bg-[var(--bg-muted)] border-[var(--border-subtle)]'
                         }`}
                       >
-                        <div className="font-mono-tech text-[10px] uppercase text-[var(--text-secondary)]">
+                        <div className="text-[11px] text-[var(--text-secondary)]">
                           {alt.route_type || `Route ${idx + 1}`}
                         </div>
                         <div className="font-mono-tech text-sm font-bold text-[var(--text-primary)]">
@@ -410,9 +402,9 @@ export default function NavigatePage() {
                       setReplayProgress(0)
                       setReplayPlaying(true)
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent-success)] text-[var(--accent-success-ink)] text-xs font-mono-tech uppercase font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--accent-success)] text-[var(--accent-success-ink)] text-xs font-semibold cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5" />
+                    <PlayPauseMorphIcon playing={false} className="w-3.5 h-3.5" />
                     <span>Preview Journey</span>
                   </button>
                 )}
@@ -421,7 +413,7 @@ export default function NavigatePage() {
                   <button
                     type="button"
                     onClick={handleSaveRoute}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-muted)] border border-[var(--border-strong)] text-xs font-mono-tech uppercase text-[var(--accent-active)] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-muted)] border border-[var(--border-strong)] text-xs font-medium text-[var(--accent-active)] cursor-pointer"
                   >
                     <Bookmark className="w-3.5 h-3.5" />
                     <span>Save Route</span>
@@ -429,7 +421,7 @@ export default function NavigatePage() {
                 ) : (
                   <Link
                     to="/login"
-                    className="text-xs font-mono-tech text-[var(--accent-active)] hover:underline"
+                    className="text-xs font-medium text-[var(--accent-active)] hover:underline"
                   >
                     Sign in to save route →
                   </Link>

@@ -1,19 +1,35 @@
 import { useEffect, useMemo, useState } from 'react'
-import { FastForward, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
+import { FastForward, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import MechanicalSelector from '../animations/MechanicalSelector'
 import NetworkPropagation from '../animations/NetworkPropagation'
-import { reconstructTraceState } from '../animations/traceUtils'
 import { PLAYBACK_SPEEDS } from '../animations/motionConfig'
-import { useMotion } from '../hooks/useMotion'
 import SplitFlap from '../animations/SplitFlap'
+import { reconstructTraceState } from '../animations/traceUtils'
+import { PlayPauseMorphIcon } from '../animations/VectorMorphIcon'
+import { useMotion } from '../hooks/useMotion'
 import { useNavigation } from '../hooks/useNavigation'
 import CampusBlueprintSvg from '../maps/CampusBlueprintSvg'
 import { apiClient } from '../services/apiClient'
 
 const COMPLEXITY = {
-  bfs: { time: 'O(V + E)', space: 'O(V)', shortest: 'No (min hops only)' },
-  dfs: { time: 'O(V + E)', space: 'O(V)', shortest: 'No (connectivity)' },
-  dijkstra: { time: 'O((V + E) log V)', space: 'O(V + E)', shortest: 'Yes (min distance)' },
+  bfs: {
+    time: 'O(V + E)',
+    space: 'O(V)',
+    shortest: 'No (min hops only)',
+    simpleDesc: 'Explores campus buildings layer by layer using a Queue to minimize the number of turns/segments.',
+  },
+  dfs: {
+    time: 'O(V + E)',
+    space: 'O(V)',
+    shortest: 'No (connectivity)',
+    simpleDesc: 'Explores deeply along one corridor at a time using a Stack, backtracking when hitting dead ends.',
+  },
+  dijkstra: {
+    time: 'O((V + E) log V)',
+    space: 'O(V + E)',
+    shortest: 'Yes (min distance)',
+    simpleDesc: 'Always expands the closest unvisited junction using a Priority Queue to guarantee the shortest walk.',
+  },
 }
 
 export default function AlgorithmLabPage() {
@@ -21,6 +37,7 @@ export default function AlgorithmLabPage() {
   const { algorithmSpeed, isDocumentHidden } = useMotion()
 
   const [algorithm, setAlgorithm] = useState('dijkstra')
+  const [detailMode, setDetailMode] = useState('simple') // simple | technical
   const [source, setSource] = useState('main_gate')
   const [destination, setDestination] = useState('cse_dept')
   const [result, setResult] = useState(null)
@@ -73,19 +90,29 @@ export default function AlgorithmLabPage() {
   }
 
   return (
-    <div className="p-4 lg:p-6 max-w-7xl mx-auto space-y-6">
-      <header className="border-b border-[var(--border-subtle)] pb-4 flex flex-wrap items-center justify-between gap-2">
+    <div className="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
+      <header className="border-b border-[var(--border-subtle)] pb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">Algorithm Lab</h1>
-          <p className="font-mono-tech text-xs text-[var(--text-secondary)]">
-            LIVE PYTHON EXECUTION TRACES · BFS · DFS · DIJKSTRA
+          <p className="text-xs text-[var(--text-secondary)]">
+            Interactive graph propagation studio powered by live Python execution traces
           </p>
         </div>
-        <SplitFlap value={algorithm.toUpperCase()} length={8} className="text-xs" />
+        <div className="flex items-center gap-3">
+          <MechanicalSelector
+            value={detailMode}
+            onChange={setDetailMode}
+            options={[
+              { value: 'simple', label: 'Simple' },
+              { value: 'technical', label: 'Technical' },
+            ]}
+          />
+          <SplitFlap value={algorithm.toUpperCase()} length={8} className="text-xs" />
+        </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-4">
+        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-4 h-fit">
           <MechanicalSelector
             label="Algorithm"
             value={algorithm}
@@ -101,9 +128,13 @@ export default function AlgorithmLabPage() {
             ]}
           />
 
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-muted)] border border-[var(--border-subtle)] p-3">
+            {COMPLEXITY[algorithm].simpleDesc}
+          </p>
+
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="lab-src" className="block font-mono-tech text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+              <label htmlFor="lab-src" className="block text-[11px] text-[var(--text-secondary)] mb-1">
                 Source
               </label>
               <select
@@ -121,7 +152,7 @@ export default function AlgorithmLabPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="lab-dst" className="block font-mono-tech text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+              <label htmlFor="lab-dst" className="block text-[11px] text-[var(--text-secondary)] mb-1">
                 Destination
               </label>
               <select
@@ -155,11 +186,10 @@ export default function AlgorithmLabPage() {
             </div>
           )}
 
-          {/* Playback Controls */}
           <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
-            <div className="flex items-center justify-between font-mono-tech text-xs">
-              <span className="text-[var(--text-secondary)]">TRACE STEP</span>
-              <span>{trace.length ? `${stepIdx + 1} / ${trace.length}` : '0 / 0'}</span>
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[var(--text-secondary)]">Trace Step</span>
+              <span className="font-mono-tech">{trace.length ? `${stepIdx + 1} / ${trace.length}` : '0 / 0'}</span>
             </div>
 
             <div className="grid grid-cols-5 gap-1">
@@ -194,7 +224,7 @@ export default function AlgorithmLabPage() {
                 disabled={!trace.length}
                 className="p-2 bg-[var(--accent-active)] text-[var(--accent-active-ink)] flex justify-center cursor-pointer disabled:opacity-40"
               >
-                {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                <PlayPauseMorphIcon playing={playing} className="w-4 h-4" />
               </button>
               <button
                 type="button"
@@ -230,20 +260,22 @@ export default function AlgorithmLabPage() {
             />
           </div>
 
-          <div className="pt-3 border-t border-[var(--border-subtle)] font-mono-tech text-xs space-y-1.5">
-            <div className="flex justify-between">
-              <span className="text-[var(--text-muted)]">TIME COMPLEXITY</span>
-              <span>{COMPLEXITY[algorithm].time}</span>
+          {detailMode === 'technical' && (
+            <div className="pt-3 border-t border-[var(--border-subtle)] font-mono-tech text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">TIME COMPLEXITY</span>
+                <span>{COMPLEXITY[algorithm].time}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">SPACE COMPLEXITY</span>
+                <span>{COMPLEXITY[algorithm].space}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">SHORTEST GUARANTEE</span>
+                <span>{COMPLEXITY[algorithm].shortest}</span>
+              </div>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[var(--text-muted)]">SPACE COMPLEXITY</span>
-              <span>{COMPLEXITY[algorithm].space}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[var(--text-muted)]">SHORTEST GUARANTEE</span>
-              <span>{COMPLEXITY[algorithm].shortest}</span>
-            </div>
-          </div>
+          )}
         </section>
 
         <section className="lg:col-span-8 space-y-4">
@@ -258,7 +290,7 @@ export default function AlgorithmLabPage() {
             className="h-[320px] sm:h-[380px]"
           />
 
-          <div className="flex flex-wrap gap-4 px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono-tech text-[11px]">
+          <div className="flex flex-wrap gap-4 px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 bg-[var(--bg-surface)] border border-[var(--text-secondary)] inline-block" />
               Unvisited

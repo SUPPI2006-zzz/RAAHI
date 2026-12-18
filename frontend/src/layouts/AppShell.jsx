@@ -15,8 +15,9 @@ import {
   User,
   X,
 } from 'lucide-react'
-import RaahiLogo from '../components/RaahiLogo'
 import DigitalShutter from '../animations/DigitalShutter'
+import ThemeWipe from '../animations/ThemeWipe'
+import RaahiLogo from '../components/RaahiLogo'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
 
@@ -57,6 +58,7 @@ export default function AppShell() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col lg:flex-row">
+      <ThemeWipe />
       {/* Desktop Fixed Opaque Navigation Rail */}
       <aside
         aria-label="Primary Navigation"

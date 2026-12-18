@@ -210,7 +210,7 @@ describe('RAAHI Phase 7 Frontend & Map Integration', () => {
       expect(dirBtn).toBeTruthy()
     })
     fireEvent.click(dirBtn)
-    expect(screen.getByRole('button', { name: 'Set as Start' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Set as Start' }).length).toBeGreaterThan(0)
   })
 
   it('calculates shortest route (334m), alternatives (360m, 370m), and blocked reroute (420m)', async () => {

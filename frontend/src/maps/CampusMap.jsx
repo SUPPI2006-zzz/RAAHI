@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import L from 'leaflet'
 import { MapContainer } from 'react-leaflet'
 import HexagonalTransition from '../animations/HexagonalTransition'
+import MapCrosshair from '../animations/MapCrosshair'
 import ScanlineSweep from '../animations/ScanlineSweep'
 import { useTheme } from '../hooks/useTheme'
 import AccessibilityLayer from './AccessibilityLayer'
@@ -77,8 +78,8 @@ export default function CampusMap({
       } border border-[var(--border-strong)] overflow-hidden`}
       style={{ backgroundColor: palette.bg }}
     >
-      {/* Top-Left Demonstration Label & Mode Selector */}
-      <div className="absolute top-2.5 left-2.5 z-[900] flex flex-col gap-1.5 max-w-[260px]">
+      {/* Top-Right Mode Selector & Demonstration Label (clear of left drawer) */}
+      <div className="absolute top-2.5 right-14 z-[900] flex flex-col items-end gap-1.5 max-w-[260px]">
         <div className="px-2.5 py-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
           Demonstration Campus · L.CRS.Simple
         </div>
@@ -141,6 +142,7 @@ export default function CampusMap({
           resetSignal={resetSignal}
           zoomDeltaSignal={zoomDeltaSignal}
         />
+        <MapCrosshair />
 
         {mode === 'campus' && <CampusBaseLayer palette={palette} />}
         {mode === 'blueprint' && <BlueprintLayer palette={palette} />}

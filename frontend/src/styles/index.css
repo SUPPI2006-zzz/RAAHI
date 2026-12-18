@@ -15,6 +15,9 @@ body {
   overflow-x: hidden;
 }
 
+h1,
+h2,
+h3,
 .font-display {
   font-family: var(--font-display);
 }
@@ -32,9 +35,56 @@ body {
   background-size: 32px 32px;
 }
 
+/* Subtle custom scrollbars for sleek panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-muted);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-active);
   outline-offset: 2px;
+}
+
+/* Leaflet overrides for clean RAAHI tooltips & crisp controls */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+}
+.leaflet-tooltip {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  padding: 3px 7px !important;
+}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+  border-top-color: var(--border-strong) !important;
+}
+
+@keyframes raahi-radar-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.1);
+    opacity: 0;
+  }
+}
+
+.raahi-radar-ring {
+  animation: raahi-radar-pulse 1.8s var(--ease-direct) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

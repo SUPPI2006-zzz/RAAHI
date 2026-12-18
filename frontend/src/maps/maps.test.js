@@ -75,11 +75,19 @@ describe('Coordinate Transformation & Route Geometry', () => {
     ])
   })
 
-  it('generates 4-corner building footprints around node coordinates', () => {
-    const fp = getBuildingFootprint({
+  it('generates category-specific building footprints and extruded roofs', () => {
+    const academicFp = getBuildingFootprint({
+      id: 'cse_dept',
       category: 'academic',
       coordinates: [380, 310],
     })
-    expect(fp).toHaveLength(4)
+    expect(academicFp).toHaveLength(6)
+
+    const libFp = getBuildingFootprint({
+      id: 'central_library',
+      category: 'academic',
+      coordinates: [300, 270],
+    })
+    expect(libFp).toHaveLength(8)
   })
 })
