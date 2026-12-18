@@ -132,7 +132,7 @@ export default function NavigatePage() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 space-y-4 h-fit">
+        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 space-y-4 h-fit shadow-[var(--shadow-sm)]">
           <div className="space-y-3">
             <div>
               <label htmlFor="nav-source" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
@@ -142,7 +142,7 @@ export default function NavigatePage() {
                 id="nav-source"
                 value={sourceId}
                 onChange={(e) => setSourceId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
               >
                 {locations.map((l) => (
                   <option key={l.id} value={l.id}>{l.name}</option>
@@ -154,7 +154,7 @@ export default function NavigatePage() {
               <button
                 type="button"
                 onClick={swapEndpoints}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
                 <span>Swap</span>
@@ -169,7 +169,7 @@ export default function NavigatePage() {
                 id="nav-dest"
                 value={destinationId}
                 onChange={(e) => setDestinationId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
               >
                 {locations.map((l) => (
                   <option key={l.id} value={l.id}>{l.name}</option>
@@ -222,13 +222,13 @@ export default function NavigatePage() {
                     key={eid}
                     type="button"
                     onClick={() => toggleBlockedEdge(eid)}
-                    className={`px-2.5 py-1 text-xs font-mono-tech border cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer transition-colors ${
                       blocked
-                        ? 'bg-[var(--accent-warning)] text-[var(--accent-warning-ink)] border-[var(--accent-warning)] font-semibold'
-                        : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                        ? 'bg-[var(--accent-warning)] text-white border-[var(--accent-warning)] font-semibold'
+                        : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    {blocked ? `BLOCKED: ${eid}` : `Block ${eid}`}
+                    {blocked ? `Blocked: ${eid}` : `Avoid ${eid}`}
                   </button>
                 )
               })}
@@ -243,7 +243,7 @@ export default function NavigatePage() {
                 calculateRoute()
               }}
               disabled={routeLoading}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 bg-[var(--accent-active)] text-[var(--accent-active-ink)] text-sm font-semibold cursor-pointer disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[var(--accent-active)] text-[#04101d] text-sm font-semibold shadow-[var(--shadow-sm)] cursor-pointer disabled:opacity-50 hover:opacity-95 transition-opacity"
             >
               <Navigation className="w-4 h-4" />
               <span>{routeLoading ? 'Calculating...' : 'Find Route'}</span>
@@ -254,7 +254,7 @@ export default function NavigatePage() {
                 setActiveStepIndex(null)
                 clearRoute()
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[var(--bg-muted)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Clear</span>

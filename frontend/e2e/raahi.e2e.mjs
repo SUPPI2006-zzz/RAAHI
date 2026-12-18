@@ -97,7 +97,7 @@ async function main() {
   await page.getByRole('button', { name: /Pause replay/i }).click()
   await page.getByRole('button', { name: /Exit route preview/i }).click()
 
-  await page.getByRole('button', { name: 'Block e02' }).click()
+  await page.getByRole('button', { name: 'Avoid e02' }).click()
   await page.getByRole('button', { name: /Find Route/i }).click()
   await page.getByText('420 m').first().waitFor({ timeout: 8000 })
 

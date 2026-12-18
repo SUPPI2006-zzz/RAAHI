@@ -33,18 +33,18 @@ export default function MapControls({
   onToggleIntersections,
 }) {
   const btnCls =
-    'p-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-active)] cursor-pointer disabled:opacity-40'
+    'p-2.5 bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent-active)] transition-colors cursor-pointer disabled:opacity-40'
   const activeBtnCls =
-    'p-2 bg-[var(--accent-active)] border border-[var(--accent-active)] text-[var(--accent-active-ink)] cursor-pointer'
+    'p-2.5 bg-[var(--accent-active)] text-[#04101d] transition-colors cursor-pointer'
 
   return (
     <div
-      className="flex flex-col gap-1.5"
+      className="flex flex-col gap-2"
       role="toolbar"
       aria-label="Map Controls"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex flex-col">
+      <div className="flex flex-col rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-md)] divide-y divide-[var(--border-subtle)]">
         <button type="button" onClick={onZoomIn} title="Zoom in" aria-label="Zoom in" className={btnCls}>
           <Plus className="w-4 h-4" />
         </button>
@@ -73,7 +73,7 @@ export default function MapControls({
         </button>
       </div>
 
-      <div className="flex flex-col pt-1">
+      <div className="flex flex-col rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-md)] divide-y divide-[var(--border-subtle)]">
         <button
           type="button"
           onClick={onToggleLabels}
@@ -104,7 +104,7 @@ export default function MapControls({
       </div>
 
       {mode === 'graph' && (
-        <div className="flex flex-col pt-1 font-mono-tech text-[10px]">
+        <div className="flex flex-col rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-md)] divide-y divide-[var(--border-subtle)] font-mono-tech text-[11px] font-semibold">
           <button
             type="button"
             onClick={onToggleEdgeWeights}
@@ -119,7 +119,7 @@ export default function MapControls({
             title="Toggle intersection labels"
             className={showIntersections ? activeBtnCls : btnCls}
           >
-            INT
+            J
           </button>
         </div>
       )}

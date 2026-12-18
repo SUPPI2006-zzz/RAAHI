@@ -20,7 +20,18 @@ export default function MapViewportController({
     const timer = window.setTimeout(() => {
       map.invalidateSize()
     }, 80)
-    return () => window.clearTimeout(timer)
+    const container = map.getContainer?.()
+    let observer = null
+    if (container && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        map.invalidateSize({ animate: false })
+      })
+      observer.observe(container)
+    }
+    return () => {
+      window.clearTimeout(timer)
+      observer?.disconnect()
+    }
   }, [map, isFullscreen])
 
   useEffect(() => {

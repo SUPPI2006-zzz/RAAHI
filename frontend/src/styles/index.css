@@ -1,23 +1,32 @@
-@import "tailwindcss";
-@import "./tokens.css";
+@import 'tailwindcss';
+@import './tokens.css';
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-active);
+    outline-offset: 2px;
+  }
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-}
-
-h1,
-h2,
-h3,
 .font-display {
   font-family: var(--font-display);
 }
@@ -27,66 +36,99 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-.bg-blueprint-grid {
-  background-color: var(--bg-primary);
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* RAAHI Surface Shadows & Helpers */
+.raahi-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Subtle custom scrollbars for sleek panels */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-muted);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+.raahi-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent-active);
-  outline-offset: 2px;
-}
-
-/* Leaflet overrides for clean RAAHI tooltips & crisp controls */
+/* Crisp Leaflet Map Overrides */
 .leaflet-container {
-  font-family: var(--font-sans);
-  background: var(--bg-primary);
+  background: var(--map-bg) !important;
+  font-family: var(--font-sans) !important;
 }
-.leaflet-tooltip {
-  background-color: var(--bg-surface) !important;
+
+.leaflet-control-attribution {
+  display: none !important;
+}
+
+.raahi-building-tooltip {
+  background: var(--bg-elevated) !important;
   color: var(--text-primary) !important;
   border: 1px solid var(--border-strong) !important;
-  border-radius: 2px !important;
-  box-shadow: none !important;
-  padding: 3px 7px !important;
-}
-.leaflet-tooltip-top:before,
-.leaflet-tooltip-bottom:before,
-.leaflet-tooltip-left:before,
-.leaflet-tooltip-right:before {
-  border-top-color: var(--border-strong) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 4px 8px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
+.raahi-building-tooltip::before {
+  display: none !important;
+}
+
+.raahi-edge-tooltip {
+  background: var(--bg-primary) !important;
+  color: var(--accent-active) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-xs) !important;
+  padding: 1px 5px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  box-shadow: none !important;
+}
+
+.raahi-edge-tooltip::before {
+  display: none !important;
+}
+
+/* Radar / Target Pulse Ring for Active Selected/Destination Nodes */
 @keyframes raahi-radar-pulse {
   0% {
-    transform: translate(-50%, -50%) scale(0.5);
-    opacity: 0.75;
+    transform: scale(0.85);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.1);
+    transform: scale(1.85);
     opacity: 0;
   }
 }
 
 .raahi-radar-ring {
-  animation: raahi-radar-pulse 1.8s var(--ease-direct) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: raahi-radar-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+/* Subtle Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Respect Reduced Motion Globally */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -94,6 +136,7 @@ h3,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

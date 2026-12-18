@@ -43,7 +43,7 @@ export default function ProfilePage() {
   if (!isAuthenticated) {
     return (
       <div className="p-6 max-w-2xl mx-auto">
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-strong)] p-8 space-y-4">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-8 space-y-4 shadow-[var(--shadow-md)]">
           <User className="w-6 h-6 text-[var(--accent-active)]" />
           <h1 className="font-display text-2xl font-bold">User Profile</h1>
           <p className="text-sm text-[var(--text-secondary)]">
@@ -51,7 +51,7 @@ export default function ProfilePage() {
           </p>
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent-active)] text-[var(--accent-active-ink)] text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-active)] text-[#04101d] text-sm font-semibold shadow-[var(--shadow-sm)] hover:opacity-95 transition-opacity"
           >
             <LogIn className="w-4 h-4" />
             <span>Sign In</span>
@@ -66,28 +66,28 @@ export default function ProfilePage() {
       <header className="border-b border-[var(--border-subtle)] pb-4 flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold">User Profile</h1>
-          <p className="font-mono-tech text-xs text-[var(--text-secondary)]">{user?.email}</p>
+          <p className="text-sm text-[var(--text-secondary)]">{user?.email}</p>
         </div>
         <button
           type="button"
           onClick={() => signOut()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-muted)] border border-[var(--accent-warning)] text-xs font-mono-tech uppercase text-[var(--accent-warning)] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--accent-warning)] hover:border-[var(--accent-warning)] transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
         </button>
       </header>
 
-      <div className="grid grid-cols-3 gap-3 font-mono-tech">
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4">
-          <div className="text-[10px] text-[var(--text-muted)] uppercase">Favourites</div>
-          <div className="text-2xl font-bold text-[var(--accent-active)]">{counts.favourites}</div>
+      <div className="grid grid-cols-3 gap-4">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 shadow-[var(--shadow-sm)]">
+          <div className="text-xs font-medium text-[var(--text-muted)]">Favourites</div>
+          <div className="text-2xl font-display font-bold text-[var(--accent-active)] mt-1">{counts.favourites}</div>
         </div>
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4">
-          <div className="text-[10px] text-[var(--text-muted)] uppercase">Saved Routes</div>
-          <div className="text-2xl font-bold text-[var(--accent-success)]">{counts.savedRoutes}</div>
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 shadow-[var(--shadow-sm)]">
+          <div className="text-xs font-medium text-[var(--text-muted)]">Saved Routes</div>
+          <div className="text-2xl font-display font-bold text-[var(--accent-success)] mt-1">{counts.savedRoutes}</div>
         </div>
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 shadow-[var(--shadow-sm)]">
           <div className="text-[10px] text-[var(--text-muted)] uppercase">History</div>
           <div className="text-2xl font-bold text-[var(--text-primary)]">{counts.history}</div>
         </div>

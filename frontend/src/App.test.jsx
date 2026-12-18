@@ -187,7 +187,7 @@ describe('RAAHI Phase 7 Frontend & Map Integration', () => {
 
   it('renders ExplorePage with Leaflet map, mode switching, and building selection', async () => {
     renderAt('/explore')
-    expect(screen.getByRole('heading', { name: 'Explore Campus' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Explore Campus' })).toBeInTheDocument()
     const matches = await screen.findAllByText(/CSE Department/i)
     expect(matches.length).toBeGreaterThan(0)
 
@@ -227,7 +227,7 @@ describe('RAAHI Phase 7 Frontend & Map Integration', () => {
     expect(screen.getAllByText('360 m').length).toBeGreaterThan(0)
 
     // Block e02 and recalculate -> 420m
-    fireEvent.click(screen.getByRole('button', { name: 'Block e02' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Avoid e02' }))
     fireEvent.click(screen.getByRole('button', { name: /Find Route/i }))
     expect((await screen.findAllByText('420 m')).length).toBeGreaterThan(0)
 
@@ -283,9 +283,9 @@ describe('RAAHI Phase 7 Frontend & Map Integration', () => {
     })
   })
 
-  it('switches theme on SettingsPage and updates data-theme attribute', () => {
+  it('switches theme on SettingsPage and updates data-theme attribute', async () => {
     renderAt('/settings')
-    fireEvent.click(screen.getByRole('radio', { name: 'Light' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Light' }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
 })

@@ -152,8 +152,8 @@ export default function ExplorePage() {
       {/* Desktop Floating Opaque Search & Directory Drawer */}
       <aside
         aria-label="Campus Explorer"
-        className={`hidden lg:flex flex-col absolute top-3 left-3 bottom-3 z-[920] bg-[var(--bg-surface)] border border-[var(--border-strong)] transition-[width] duration-150 ${
-          drawerOpen ? 'w-[340px]' : 'w-[44px]'
+        className={`hidden lg:flex flex-col absolute top-3.5 left-3.5 bottom-3.5 z-[920] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-[var(--shadow-lg)] overflow-hidden transition-[width] duration-200 ${
+          drawerOpen ? 'w-[344px]' : 'w-[48px]'
         }`}
       >
         {!drawerOpen ? (
@@ -171,14 +171,14 @@ export default function ExplorePage() {
               <div className="flex items-center justify-between">
                 <h1 className="font-display text-base font-bold">Explore Campus</h1>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
-                    {locations.length} locs
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">
+                    {locations.length} places
                   </span>
                   <button
                     type="button"
                     aria-label="Collapse explorer drawer"
                     onClick={() => setDrawerOpen(false)}
-                    className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -193,7 +193,7 @@ export default function ExplorePage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search CSE, Library, Canteen..."
-                  className="w-full pl-9 pr-8 py-2 text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                  className="w-full pl-9 pr-8 py-2 rounded-xl text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                 />
                 {searchQuery && (
                   <button
@@ -211,10 +211,10 @@ export default function ExplorePage() {
                 <button
                   type="button"
                   onClick={() => setActiveCategory('all')}
-                  className={`px-2 py-1 text-[11px] font-medium border shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium border shrink-0 cursor-pointer transition-colors ${
                     activeCategory === 'all'
-                      ? 'bg-[var(--accent-active)] text-[var(--accent-active-ink)] border-[var(--accent-active)] font-semibold'
-                      : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                      ? 'bg-[var(--accent-active)] text-[#04101d] border-[var(--accent-active)] font-semibold'
+                      : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   All
@@ -224,10 +224,10 @@ export default function ExplorePage() {
                     key={cat.category}
                     type="button"
                     onClick={() => setActiveCategory(cat.category)}
-                    className={`px-2 py-1 text-[11px] font-medium capitalize border shrink-0 cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium capitalize border shrink-0 cursor-pointer transition-colors ${
                       activeCategory === cat.category
-                        ? 'bg-[var(--accent-active)] text-[var(--accent-active-ink)] border-[var(--accent-active)] font-semibold'
-                        : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                        ? 'bg-[var(--accent-active)] text-[#04101d] border-[var(--accent-active)] font-semibold'
+                        : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {cat.category} ({cat.count})
@@ -277,7 +277,8 @@ export default function ExplorePage() {
                         {loc.name}
                       </div>
                       <div className="text-[11px] text-[var(--text-secondary)] capitalize">
-                        {loc.category} · <span className="font-mono-tech">{loc.building_id || loc.id}</span>
+                        {loc.category}
+                        {loc.building_id ? ` · ${loc.building_id}` : ''}
                       </div>
                     </div>
                   </button>
@@ -295,7 +296,7 @@ export default function ExplorePage() {
                     id="explore-src"
                     value={sourceId}
                     onChange={(e) => setSourceId(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                   >
                     {locations.map((l) => (
                       <option key={l.id} value={l.id}>{l.name}</option>
@@ -310,7 +311,7 @@ export default function ExplorePage() {
                     id="explore-dst"
                     value={destinationId}
                     onChange={(e) => setDestinationId(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                   >
                     {locations.map((l) => (
                       <option key={l.id} value={l.id}>{l.name}</option>

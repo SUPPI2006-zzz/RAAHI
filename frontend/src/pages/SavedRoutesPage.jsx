@@ -47,7 +47,7 @@ export default function SavedRoutesPage() {
   if (!isAuthenticated) {
     return (
       <div className="p-6 max-w-2xl mx-auto">
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-strong)] p-8 space-y-4">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-8 space-y-4 shadow-[var(--shadow-md)]">
           <Bookmark className="w-6 h-6 text-[var(--accent-active)]" />
           <h1 className="font-display text-2xl font-bold">Saved Routes</h1>
           <p className="text-sm text-[var(--text-secondary)]">
@@ -55,7 +55,7 @@ export default function SavedRoutesPage() {
           </p>
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent-active)] text-[var(--accent-active-ink)] text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-active)] text-[#04101d] text-sm font-semibold shadow-[var(--shadow-sm)] hover:opacity-95 transition-opacity"
           >
             <LogIn className="w-4 h-4" />
             <span>Sign In to View Saved Routes</span>

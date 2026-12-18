@@ -20,6 +20,7 @@ import ThemeWipe from '../animations/ThemeWipe'
 import RaahiLogo from '../components/RaahiLogo'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
+import { apiClient } from '../services/apiClient'
 
 const NAV_ITEMS = [
   { to: '/explore', label: 'Explore', icon: Map },
@@ -34,7 +35,7 @@ const NAV_ITEMS = [
 
 export default function AppShell() {
   const location = useLocation()
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, accessToken } = useAuth()
   const { resolvedTheme, updatePreference } = useTheme()
   const [moreOpen, setMoreOpen] = useState(false)
   const [isOffline, setIsOffline] = useState(
@@ -53,34 +54,39 @@ export default function AppShell() {
   }, [])
 
   const toggleTheme = () => {
-    updatePreference({ theme: resolvedTheme === 'dark' ? 'light' : 'dark' })
+    const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
+    updatePreference({ theme: nextTheme })
+    if (isAuthenticated && accessToken) {
+      apiClient.updatePreferences(accessToken, { theme: nextTheme }).catch(() => {})
+    }
   }
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col lg:flex-row">
       <ThemeWipe />
-      {/* Desktop Fixed Opaque Navigation Rail */}
+
+      {/* Desktop Navigation Rail */}
       <aside
         aria-label="Primary Navigation"
         className="hidden lg:flex lg:flex-col lg:w-[var(--rail-width)] lg:fixed lg:inset-y-0 lg:left-0 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] z-[var(--z-nav)]"
       >
-        <div className="px-4 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
-          <NavLink to="/" className="focus-visible:outline-2">
+        <div className="px-5 py-5 flex items-center justify-between">
+          <NavLink to="/" className="rounded-lg focus-visible:outline-2">
             <RaahiLogo size={28} />
           </NavLink>
         </div>
 
-        <nav className="flex-1 py-3 overflow-y-auto">
-          <ul className="space-y-0.5">
+        <nav className="flex-1 px-3 py-2 overflow-y-auto">
+          <ul className="space-y-1">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-2.5 text-sm font-medium border-l-2 transition-colors duration-100 ${
+                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
                       isActive
-                        ? 'border-[var(--accent-active)] bg-[var(--bg-elevated)] text-[var(--accent-active)]'
-                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
+                        ? 'bg-[var(--bg-muted)] text-[var(--accent-active)] shadow-[var(--shadow-sm)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]/60'
                     }`
                   }
                 >
@@ -92,33 +98,33 @@ export default function AppShell() {
           </ul>
         </nav>
 
-        <div className="p-3 border-t border-[var(--border-subtle)] space-y-2">
+        <div className="p-3.5 border-t border-[var(--border-subtle)] space-y-2.5">
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-full flex items-center justify-between px-3 py-2 text-xs font-mono-tech uppercase bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <span>Theme: {resolvedTheme}</span>
+            <span>{resolvedTheme === 'dark' ? 'Dark appearance' : 'Light appearance'}</span>
             {resolvedTheme === 'dark' ? (
-              <Sun className="w-3.5 h-3.5 text-[var(--accent-active)]" />
+              <Sun className="w-4 h-4 text-[var(--accent-active)]" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-[var(--accent-active)]" />
+              <Moon className="w-4 h-4 text-[var(--accent-active)]" />
             )}
           </button>
 
-          <div className="px-3 py-2 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-xs">
-            <div className="font-mono-tech uppercase text-[10px] text-[var(--text-muted)]">
-              Session Mode
+          <div className="px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] text-xs">
+            <div className="text-[11px] font-medium text-[var(--text-muted)]">
+              {isAuthenticated ? 'Signed in' : 'Guest mode'}
             </div>
             <div className="truncate font-medium text-[var(--text-primary)] mt-0.5">
-              {isAuthenticated ? user?.email : 'Guest Navigator'}
+              {isAuthenticated ? user?.email : 'Campus Explorer'}
             </div>
             {!isAuthenticated && (
               <NavLink
                 to="/login"
-                className="inline-block mt-1 font-mono-tech text-[11px] text-[var(--accent-active)] hover:underline"
+                className="inline-block mt-1.5 text-xs font-semibold text-[var(--accent-active)] hover:underline"
               >
-                Sign in →
+                Sign in to save routes →
               </NavLink>
             )}
           </div>
@@ -126,7 +132,7 @@ export default function AppShell() {
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-[var(--z-nav)] h-[var(--topbar-height)] bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-3 flex items-center justify-between">
+      <header className="lg:hidden sticky top-0 z-[var(--z-nav)] h-14 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 flex items-center justify-between shadow-[var(--shadow-sm)]">
         <NavLink to="/">
           <RaahiLogo size={24} compact />
         </NavLink>
@@ -135,7 +141,7 @@ export default function AppShell() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="p-2 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+            className="p-2 rounded-xl bg-[var(--bg-muted)] text-[var(--text-primary)]"
           >
             {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -143,7 +149,7 @@ export default function AppShell() {
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
             aria-label={moreOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="p-2 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+            className="p-2 rounded-xl bg-[var(--bg-muted)] text-[var(--text-primary)]"
           >
             {moreOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -152,21 +158,21 @@ export default function AppShell() {
 
       {/* Mobile Secondary Drawer */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[var(--topbar-height)] bottom-[var(--mobile-nav-height)] z-[var(--z-modal)] bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] overflow-y-auto p-4">
-          <div className="font-mono-tech text-[11px] uppercase text-[var(--text-muted)] mb-2">
-            All Destinations
+        <div className="lg:hidden fixed inset-x-0 top-14 bottom-[var(--mobile-nav-height)] z-[var(--z-modal)] bg-[var(--bg-surface)] overflow-y-auto p-4 shadow-[var(--shadow-lg)]">
+          <div className="text-xs font-semibold text-[var(--text-muted)] mb-2.5 px-1">
+            All Sections
           </div>
-          <ul className="space-y-1">
+          <ul className="space-y-1.5">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   onClick={() => setMoreOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-3 text-sm font-medium border ${
+                    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                       isActive
-                        ? 'border-[var(--accent-active)] bg-[var(--bg-elevated)] text-[var(--accent-active)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-muted)] text-[var(--text-primary)]'
+                        ? 'bg-[var(--bg-muted)] text-[var(--accent-active)]'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
                     }`
                   }
                 >
@@ -180,7 +186,7 @@ export default function AppShell() {
             <NavLink
               to="/login"
               onClick={() => setMoreOpen(false)}
-              className="mt-4 flex items-center justify-center gap-2 w-full py-2.5 bg-[var(--accent-active)] text-[var(--accent-active-ink)] font-semibold text-sm"
+              className="mt-4 flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[var(--accent-active)] text-[#04101d] font-semibold text-sm shadow-[var(--shadow-sm)]"
             >
               <Compass className="w-4 h-4" />
               <span>Sign In / Register</span>
@@ -194,9 +200,9 @@ export default function AppShell() {
         {isOffline && (
           <div
             role="status"
-            className="px-4 py-2 bg-[var(--accent-warning)] text-[var(--accent-warning-ink)] font-mono-tech text-xs uppercase text-center"
+            className="px-4 py-2 bg-[var(--accent-warning)] text-white text-xs font-medium text-center"
           >
-            Network connection lost — some live routing and cloud sync features may be unavailable.
+            You appear to be offline — cached campus views remain available, while live routing and cloud sync are paused.
           </div>
         )}
         <DigitalShutter routeKey={location.pathname}>
@@ -207,7 +213,7 @@ export default function AppShell() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Primary Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 h-[var(--mobile-nav-height)] bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] z-[var(--z-nav)] grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 inset-x-0 h-[var(--mobile-nav-height)] bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] z-[var(--z-nav)] grid grid-cols-5 px-1"
       >
         {[
           { to: '/explore', label: 'Explore', icon: Map },
@@ -221,10 +227,10 @@ export default function AppShell() {
             to={to}
             onClick={() => setMoreOpen(false)}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium border-t-2 ${
+              `flex flex-col items-center justify-center gap-1 rounded-xl my-1 text-[11px] font-medium transition-colors ${
                 isActive
-                  ? 'border-[var(--accent-active)] text-[var(--accent-active)] bg-[var(--bg-elevated)]'
-                  : 'border-transparent text-[var(--text-secondary)]'
+                  ? 'text-[var(--accent-active)] bg-[var(--bg-muted)]'
+                  : 'text-[var(--text-secondary)]'
               }`
             }
           >

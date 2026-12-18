@@ -34,16 +34,16 @@ export default function SettingsPage() {
       <header className="border-b border-[var(--border-subtle)] pb-4 flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold">Settings</h1>
-          <p className="font-mono-tech text-xs text-[var(--text-secondary)]">
-            APPEARANCE · ACCESSIBILITY · ROUTING DEFAULTS
+          <p className="text-sm text-[var(--text-secondary)]">
+            Customize appearance, motion comfort, and routing defaults
           </p>
         </div>
         {syncMessage && (
-          <span className="font-mono-tech text-xs text-[var(--accent-success)]">{syncMessage}</span>
+          <span className="text-xs font-medium text-[var(--accent-success)]">{syncMessage}</span>
         )}
       </header>
 
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-5">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 space-y-5 shadow-[var(--shadow-sm)]">
         <MechanicalSelector
           label="Color Theme"
           value={preferences.theme}

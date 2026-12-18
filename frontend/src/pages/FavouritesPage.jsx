@@ -53,7 +53,7 @@ export default function FavouritesPage() {
   if (!isAuthenticated) {
     return (
       <div className="p-6 max-w-2xl mx-auto">
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-strong)] p-8 space-y-4">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-8 space-y-4 shadow-[var(--shadow-md)]">
           <Star className="w-6 h-6 text-[var(--accent-active)]" />
           <h1 className="font-display text-2xl font-bold">Favourite Locations</h1>
           <p className="text-sm text-[var(--text-secondary)]">
@@ -61,7 +61,7 @@ export default function FavouritesPage() {
           </p>
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent-active)] text-[var(--accent-active-ink)] text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-active)] text-[#04101d] text-sm font-semibold shadow-[var(--shadow-sm)] hover:opacity-95 transition-opacity"
           >
             <LogIn className="w-4 h-4" />
             <span>Sign In to Save Favourites</span>
@@ -75,14 +75,14 @@ export default function FavouritesPage() {
     <div className="p-4 lg:p-6 max-w-4xl mx-auto space-y-6">
       <header className="border-b border-[var(--border-subtle)] pb-4">
         <h1 className="font-display text-2xl font-bold">Favourite Locations</h1>
-        <p className="font-mono-tech text-xs text-[var(--text-secondary)]">
-          PERSONAL BOOKMARKS // CLOUD SYNCED
+        <p className="text-sm text-[var(--text-secondary)]">
+          Quick-access campus places synced to your account
         </p>
       </header>
 
-      <form onSubmit={handleAdd} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+      <form onSubmit={handleAdd} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end shadow-[var(--shadow-sm)]">
         <div className="sm:col-span-5">
-          <label htmlFor="fav-loc" className="block font-mono-tech text-[11px] uppercase text-[var(--text-secondary)] mb-1">
+          <label htmlFor="fav-loc" className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
             Campus Location
           </label>
           <select

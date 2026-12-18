@@ -1,79 +1,106 @@
-/* RAAHI Phase 9.1 Centralized Design Tokens (Midnight Atlas Dark & Warm Architectural Light) */
+/* RAAHI Centralized Design System Tokens
+ * Modern Cartographic & Product Identity (Dark & Light Themes)
+ * No glassmorphism, no frosted glass, no TaskFlow tokens.
+ */
 
-:root,
-[data-theme='dark'] {
-  /* Core Palette */
-  --bg-primary: #070b14;       /* Midnight Navy */
-  --bg-surface: #0d1626;       /* Deep Ocean */
-  --bg-elevated: #142238;      /* Elevated Ocean */
-  --bg-muted: #0a111e;
-  --border-subtle: #1c2b40;    /* Slate Blue */
-  --border-strong: #2d4363;
-
-  --text-primary: #f4f7ff;     /* Frost White */
-  --text-secondary: #94a3b8;   /* Muted Silver */
-  --text-muted: #64748b;
-
-  /* Semantic Accents */
-  --accent-active: #00d9ff;    /* Electric Cyan */
-  --accent-active-ink: #04131c;
-  --accent-secondary: #0047ff; /* Cobalt Blue */
-  --accent-secondary-ink: #f4f7ff;
-  --accent-success: #36f5a2;   /* Aurora Green */
-  --accent-success-ink: #031d12;
-  --accent-warning: #ff7849;   /* Signal Orange */
-  --accent-warning-ink: #1e0803;
-
-  --grid-line: rgba(148, 163, 184, 0.06);
-  --contour-stroke: rgba(0, 217, 255, 0.14);
-
+:root {
   /* Typography */
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Component Dimensions */
-  --rail-width: 188px;
-  --topbar-height: 50px;
-  --mobile-nav-height: 58px;
+  /* Spacing & Layout */
+  --rail-width: 236px;
+  --topbar-height: 56px;
+  --drawer-width: 356px;
+  --mobile-nav-height: 62px;
 
-  /* Motion Timing (direct cartographic easing, no spring/bounce) */
-  --ease-direct: cubic-bezier(0.2, 0.85, 0.25, 1);
-  --duration-fast: 140ms;
-  --duration-med: 240ms;
-  --duration-slow: 420ms;
+  /* Modern Radius Scale */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Motion Timing */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-shutter: 340ms;
+  --duration-slow: 450ms;
+  --ease-precision: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Z-Index Hierarchy */
+  --z-base: 0;
   --z-map: 10;
-  --z-overlay: 20;
-  --z-nav: 30;
-  --z-modal: 40;
-  --z-shutter: 50;
+  --z-map-controls: 20;
+  --z-drawer: 30;
+  --z-nav: 40;
+  --z-modal: 50;
+  --z-shutter: 60;
 }
 
+/* Sophisticated Dark Theme (Default) */
+:root,
+[data-theme='dark'] {
+  --bg-primary: #090e17;
+  --bg-surface: #111927;
+  --bg-elevated: #182234;
+  --bg-muted: #1e2a3e;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-active: #00d9ff;
+  --accent-cobalt: #3b82f6;
+  --accent-success: #36f5a2;
+  --accent-warning: #ff7849;
+  --accent-danger: #f43f5e;
+
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-active: #00d9ff;
+
+  --shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 8px 24px rgba(2, 6, 23, 0.45);
+  --shadow-lg: 0 16px 40px rgba(2, 6, 23, 0.55);
+
+  --map-bg: #0b1220;
+  --map-grid: rgba(56, 189, 248, 0.08);
+  --map-edge: #334155;
+  --map-building: #172336;
+  --map-building-stroke: #3b4f6e;
+}
+
+/* Sophisticated Light Theme */
 [data-theme='light'] {
-  /* Warm Architectural Atlas Light Mode */
-  --bg-primary: #f6f4ef;
+  --bg-primary: #f4f6f9;
   --bg-surface: #ffffff;
-  --bg-elevated: #eae6dd;
-  --bg-muted: #f0ede6;
-  --border-subtle: #d5cfc2;
-  --border-strong: #9c9484;
+  --bg-elevated: #ffffff;
+  --bg-muted: #eef2f6;
 
-  --text-primary: #0b1422;
-  --text-secondary: #435266;
-  --text-muted: #66758a;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
 
-  /* High-Contrast Accessible Accents for Light Atlas */
-  --accent-active: #007799;
-  --accent-active-ink: #ffffff;
-  --accent-secondary: #0047ff;
-  --accent-secondary-ink: #ffffff;
-  --accent-success: #0b7a4b;
-  --accent-success-ink: #ffffff;
-  --accent-warning: #c84214;
-  --accent-warning-ink: #ffffff;
+  --accent-active: #0284c7;
+  --accent-cobalt: #2563eb;
+  --accent-success: #059669;
+  --accent-warning: #ea580c;
+  --accent-danger: #dc2626;
 
-  --grid-line: rgba(11, 20, 34, 0.055);
-  --contour-stroke: rgba(0, 119, 153, 0.14);
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --border-active: #0284c7;
+
+  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+
+  --map-bg: #ebeef3;
+  --map-grid: rgba(15, 23, 42, 0.06);
+  --map-edge: #94a3b8;
+  --map-building: #ffffff;
+  --map-building-stroke: #cbd5e1;
 }

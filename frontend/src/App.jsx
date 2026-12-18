@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { MotionProvider } from './animations/MotionProvider'
 import { AuthProvider } from './context/AuthContext'
@@ -54,16 +54,22 @@ export function AppRoutes() {
 }
 
 function PreferenceSync() {
-  const { isAuthenticated, accessToken } = useAuth()
+  const { user, isAuthenticated, accessToken } = useAuth()
   const { updatePreference } = useTheme()
+  const syncedUserIdRef = useRef(null)
 
   useEffect(() => {
-    if (!isAuthenticated || !accessToken) return undefined
+    if (!isAuthenticated || !accessToken || !user?.id) {
+      syncedUserIdRef.current = null
+      return undefined
+    }
+    if (syncedUserIdRef.current === user.id) return undefined
     let active = true
     apiClient
       .getPreferences(accessToken)
       .then((res) => {
         if (!active) return
+        syncedUserIdRef.current = user.id
         const p = res?.data?.preferences
         if (!p) return
         updatePreference({
@@ -79,7 +85,7 @@ function PreferenceSync() {
     return () => {
       active = false
     }
-  }, [isAuthenticated, accessToken, updatePreference])
+  }, [user?.id, isAuthenticated, accessToken, updatePreference])
 
   return null
 }
