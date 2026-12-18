@@ -421,6 +421,10 @@ TO authenticated;
 REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 
+-- Trigger functions should never be directly callable via PostgREST RPC
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.set_updated_at() FROM PUBLIC, anon, authenticated;
+
 -- ----------------------------------------------------------------------------
 -- 7. DEMONSTRATION CAMPUS SEED DATA (28 NODES, 47 EDGES — IDEMPOTENT)
 -- ----------------------------------------------------------------------------

@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 import os
+import time
+import uuid
 from typing import Any
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, g, request
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import get_config
 from extensions import limiter
@@ -17,6 +21,24 @@ from services.navigation_service import NavigationService
 from services.supabase_service import SupabaseService
 
 load_dotenv()
+
+_PRIVATE_API_PREFIXES = (
+    "/api/profile",
+    "/api/favourites",
+    "/api/saved-routes",
+    "/api/history",
+    "/api/preferences",
+)
+
+
+def _configure_logging(app: Flask) -> None:
+    if not app.logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(
+            logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s")
+        )
+        app.logger.addHandler(handler)
+    app.logger.setLevel(logging.DEBUG if app.debug else logging.INFO)
 
 
 def create_app(
@@ -34,8 +56,35 @@ def create_app(
     if config_overrides:
         app.config.update(config_overrides)
 
+    _configure_logging(app)
+
+    proxy_count = int(app.config.get("TRUSTED_PROXY_COUNT", 0) or 0)
+    if proxy_count > 0:
+        app.wsgi_app = ProxyFix(
+            app.wsgi_app,
+            x_for=proxy_count,
+            x_proto=proxy_count,
+            x_host=proxy_count,
+        )
+
     allowed_origins = app.config.get("ALLOWED_ORIGINS", [])
-    CORS(app, resources={r"/api/*": {"origins": allowed_origins}})
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": allowed_origins,
+                "methods": ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+                "allow_headers": ["Content-Type", "Authorization"],
+                "expose_headers": [
+                    "Retry-After",
+                    "X-Request-ID",
+                    "X-RateLimit-Limit",
+                    "X-RateLimit-Remaining",
+                    "X-RateLimit-Reset",
+                ],
+            }
+        },
+    )
 
     limiter.init_app(app)
 
@@ -54,6 +103,52 @@ def create_app(
             app.config.get("SUPABASE_URL", ""),
             app.config.get("SUPABASE_PUBLISHABLE_KEY", ""),
         )
+
+    @app.before_request
+    def _start_request_tracking():
+        g.request_id = uuid.uuid4().hex[:16]
+        g.request_started_at = time.perf_counter()
+
+    @app.after_request
+    def _apply_security_headers_and_log(response):
+        req_id = getattr(g, "request_id", uuid.uuid4().hex[:16])
+        started = getattr(g, "request_started_at", None)
+        duration_ms = (
+            round((time.perf_counter() - started) * 1000.0, 2)
+            if started is not None
+            else 0.0
+        )
+
+        response.headers.setdefault("X-Request-ID", req_id)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault(
+            "Referrer-Policy", "strict-origin-when-cross-origin"
+        )
+        response.headers.setdefault(
+            "Permissions-Policy", "geolocation=(), microphone=(), camera=()"
+        )
+
+        if request.path.startswith(_PRIVATE_API_PREFIXES):
+            response.headers["Cache-Control"] = "no-store"
+
+        if not app.debug and not app.testing and request.is_secure:
+            response.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains",
+            )
+
+        if not app.testing:
+            log_msg = (
+                f"req_id={req_id} method={request.method} path={request.path} "
+                f"status={response.status_code} duration_ms={duration_ms}"
+            )
+            if response.status_code in (401, 403, 429):
+                app.logger.warning(log_msg)
+            else:
+                app.logger.info(log_msg)
+
+        return response
 
     register_blueprints(app)
     register_error_handlers(app)

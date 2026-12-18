@@ -24,12 +24,20 @@ def register_error_handlers(app: Flask) -> None:
 
     @app.errorhandler(RateLimitExceeded)
     def handle_rate_limit(exc: RateLimitExceeded):
-        return error_response(
+        retry_after = getattr(exc, "retry_after", None)
+        if retry_after is None:
+            retry_after = 60
+        response, status = error_response(
             "RATE_LIMIT_EXCEEDED",
             "Too many requests. Please wait before retrying.",
             status_code=429,
-            meta={"limit": str(exc.description)},
+            meta={
+                "limit": str(exc.description),
+                "retry_after_seconds": int(retry_after),
+            },
         )
+        response.headers.setdefault("Retry-After", str(int(retry_after)))
+        return response, status
 
     @app.errorhandler(400)
     def handle_bad_request(_exc: HTTPException):

@@ -25,6 +25,10 @@ def _rate_limit_default() -> str:
     return current_app.config.get("RATE_LIMIT_DEFAULT", "120 per minute")
 
 
+def _rate_limit_personal_writes() -> str:
+    return current_app.config.get("RATE_LIMIT_PERSONAL_WRITES", "30 per minute")
+
+
 def _get_db():
     db = current_app.extensions.get("supabase_service")
     if db is None or not db.is_configured:
@@ -100,8 +104,8 @@ def get_profile():
 
 
 @personal_bp.patch("/profile")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def update_profile():
     db = _get_db()
     if db is None:
@@ -177,8 +181,8 @@ def list_favourites():
 
 
 @personal_bp.post("/favourites")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def add_favourite():
     db = _get_db()
     if db is None:
@@ -228,8 +232,8 @@ def add_favourite():
 
 
 @personal_bp.delete("/favourites/<string:favourite_id>")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def delete_favourite(favourite_id: str):
     db = _get_db()
     if db is None:
@@ -281,8 +285,8 @@ def list_saved_routes():
 
 
 @personal_bp.post("/saved-routes")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def save_route():
     db = _get_db()
     if db is None:
@@ -341,8 +345,8 @@ def save_route():
 
 
 @personal_bp.delete("/saved-routes/<string:route_id>")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def delete_saved_route(route_id: str):
     db = _get_db()
     if db is None:
@@ -392,8 +396,8 @@ def list_history():
 
 
 @personal_bp.post("/history")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def add_history():
     db = _get_db()
     if db is None:
@@ -442,8 +446,8 @@ def add_history():
 
 
 @personal_bp.delete("/history/<string:history_id>")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def delete_history(history_id: str):
     db = _get_db()
     if db is None:
@@ -494,8 +498,8 @@ def get_preferences():
 
 
 @personal_bp.patch("/preferences")
-@limiter.limit(_rate_limit_default)
 @require_auth
+@limiter.limit(_rate_limit_personal_writes)
 def update_preferences():
     db = _get_db()
     if db is None:

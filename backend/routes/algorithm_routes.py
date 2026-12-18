@@ -26,6 +26,19 @@ def _rate_limit_algorithms() -> str:
     return current_app.config.get("RATE_LIMIT_ALGORITHMS", "30 per minute")
 
 
+def _rate_limit_algorithm_compare() -> str:
+    return current_app.config.get("RATE_LIMIT_ALGORITHM_COMPARE", "10 per minute")
+
+
+def _cap_trace(trace_events: list[dict] | None) -> tuple[list[dict], bool]:
+    if not trace_events:
+        return [], False
+    max_events = int(current_app.config.get("MAX_TRACE_EVENTS", 2000))
+    if len(trace_events) > max_events:
+        return trace_events[:max_events], True
+    return trace_events, False
+
+
 def _run_single_algorithm(algo_key: str):
     nav_service = current_app.extensions.get("navigation_service")
     if nav_service is None:
@@ -98,6 +111,10 @@ def _run_single_algorithm(algo_key: str):
         )
 
     payload = build_route_payload(nav_service, result, include_trace=include_trace)
+    if include_trace and "execution_trace" in payload:
+        capped, truncated = _cap_trace(payload["execution_trace"])
+        payload["execution_trace"] = capped
+        payload["trace_truncated"] = truncated
     payload["algorithm_purpose"] = purpose
     payload["guarantees_shortest_distance"] = guarantees_shortest
     return success_response(
@@ -128,7 +145,7 @@ def run_dijkstra():
 
 
 @algorithm_bp.post("/compare")
-@limiter.limit(_rate_limit_algorithms)
+@limiter.limit(_rate_limit_algorithm_compare)
 def compare_algorithms():
     """Run Dijkstra, BFS, and DFS on identical graph conditions and compare results."""
     nav_service = current_app.extensions.get("navigation_service")

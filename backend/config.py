@@ -43,13 +43,23 @@ class BaseConfig:
     RATELIMIT_ENABLED = True
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED = True
+    RATELIMIT_STRATEGY = "fixed-window"
+    RATELIMIT_SWALLOW_ERRORS = True
+
+    TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "0"))
 
     RATE_LIMIT_DEFAULT = os.getenv("RATE_LIMIT_DEFAULT", "120 per minute")
     RATE_LIMIT_SEARCH = os.getenv("RATE_LIMIT_SEARCH", "60 per minute")
-    RATE_LIMIT_LOCATIONS = os.getenv("RATE_LIMIT_LOCATIONS", "90 per minute")
-    RATE_LIMIT_ROUTES = os.getenv("RATE_LIMIT_ROUTES", "45 per minute")
-    RATE_LIMIT_ALTERNATIVES = os.getenv("RATE_LIMIT_ALTERNATIVES", "30 per minute")
+    RATE_LIMIT_LOCATIONS = os.getenv("RATE_LIMIT_LOCATIONS", "120 per minute")
+    RATE_LIMIT_ROUTES = os.getenv("RATE_LIMIT_ROUTES", "30 per minute")
+    RATE_LIMIT_ALTERNATIVES = os.getenv("RATE_LIMIT_ALTERNATIVES", "15 per minute")
     RATE_LIMIT_ALGORITHMS = os.getenv("RATE_LIMIT_ALGORITHMS", "30 per minute")
+    RATE_LIMIT_ALGORITHM_COMPARE = os.getenv(
+        "RATE_LIMIT_ALGORITHM_COMPARE", "10 per minute"
+    )
+    RATE_LIMIT_PERSONAL_WRITES = os.getenv(
+        "RATE_LIMIT_PERSONAL_WRITES", "30 per minute"
+    )
 
 
 class DevelopmentConfig(BaseConfig):
@@ -72,6 +82,7 @@ class ProductionConfig(BaseConfig):
 
     DEBUG = False
     TESTING = False
+    TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
 
 
 CONFIG_MAP = {

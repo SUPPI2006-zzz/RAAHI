@@ -21,11 +21,11 @@ navigation_bp = Blueprint("navigation", __name__, url_prefix="/api/routes")
 
 
 def _rate_limit_routes() -> str:
-    return current_app.config.get("RATE_LIMIT_ROUTES", "45 per minute")
+    return current_app.config.get("RATE_LIMIT_ROUTES", "30 per minute")
 
 
 def _rate_limit_alternatives() -> str:
-    return current_app.config.get("RATE_LIMIT_ALTERNATIVES", "30 per minute")
+    return current_app.config.get("RATE_LIMIT_ALTERNATIVES", "15 per minute")
 
 
 def _validate_graph_references(nav_service, source: str, destination: str, blocked_edges: list[str]):

@@ -1,7 +1,12 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:5000'
 
-async function requestJson(path, { method = 'GET', body, accessToken, signal } = {}) {
+const DEFAULT_TIMEOUT_MS = 15000
+
+async function requestJson(
+  path,
+  { method = 'GET', body, accessToken, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {},
+) {
   const headers = {}
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -10,20 +15,48 @@ async function requestJson(path, { method = 'GET', body, accessToken, signal } =
     headers['Authorization'] = `Bearer ${accessToken}`
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal,
-  })
+  const hasSignal = Boolean(signal && typeof signal.addEventListener === 'function')
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(new Error('Request timed out')), timeoutMs)
+  const onExternalAbort = () => controller.abort(signal?.reason)
+  if (hasSignal) {
+    if (signal.aborted) {
+      clearTimeout(timer)
+      controller.abort(signal.reason)
+    } else {
+      signal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+  }
+
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    })
+  } finally {
+    clearTimeout(timer)
+    if (hasSignal) {
+      signal.removeEventListener('abort', onExternalAbort)
+    }
+  }
 
   const payload = await response.json().catch(() => null)
   if (!response.ok) {
-    const message =
+    const retryAfterHeader = response.headers?.get?.('Retry-After')
+    const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : null
+    const baseMessage =
       payload?.error?.message || `Request failed with status ${response.status}`
+    const message =
+      response.status === 429 && Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? `Too many requests. Please wait ${retryAfterSeconds}s and try again.`
+        : baseMessage
     const error = new Error(message)
-    error.code = payload?.error?.code || 'API_ERROR'
+    error.code = payload?.error?.code || (response.status === 429 ? 'RATE_LIMIT_EXCEEDED' : 'API_ERROR')
     error.status = response.status
+    error.retryAfter = Number.isFinite(retryAfterSeconds) ? retryAfterSeconds : null
     throw error
   }
   return payload

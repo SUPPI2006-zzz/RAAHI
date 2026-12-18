@@ -18,8 +18,10 @@ class ApiValidationError(ValueError):
         self.status_code = status_code
 
 
-def require_non_empty_str(payload: dict[str, Any], field: str) -> str:
-    """Validate that a required string field is present and non-empty."""
+def require_non_empty_str(
+    payload: dict[str, Any], field: str, *, max_length: int = 120
+) -> str:
+    """Validate that a required string field is present, non-empty, and bounded."""
     if field not in payload or payload[field] is None:
         raise ApiValidationError(
             "MISSING_FIELD", f"Required field '{field}' is missing.", 422
@@ -29,7 +31,14 @@ def require_non_empty_str(payload: dict[str, Any], field: str) -> str:
         raise ApiValidationError(
             "INVALID_FIELD", f"Field '{field}' must be a non-empty string.", 422
         )
-    return value.strip()
+    cleaned = value.strip()
+    if len(cleaned) > max_length:
+        raise ApiValidationError(
+            "FIELD_TOO_LONG",
+            f"Field '{field}' must not exceed {max_length} characters.",
+            422,
+        )
+    return cleaned
 
 
 def parse_bool(
