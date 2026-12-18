@@ -17,6 +17,9 @@ AS $$
   );
 $$;
 
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
 -- Enable RLS on all tables
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.campuses ENABLE ROW LEVEL SECURITY;
@@ -57,55 +60,65 @@ CREATE POLICY "Users can update own profile without role escalation"
 DROP POLICY IF EXISTS "Public read campuses" ON public.campuses;
 CREATE POLICY "Public read campuses"
   ON public.campuses FOR SELECT
+  TO anon, authenticated
   USING (is_active = TRUE);
 
 DROP POLICY IF EXISTS "Admin write campuses" ON public.campuses;
 CREATE POLICY "Admin write campuses"
   ON public.campuses FOR ALL
+  TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Public read locations" ON public.locations;
 CREATE POLICY "Public read locations"
   ON public.locations FOR SELECT
+  TO anon, authenticated
   USING (active = TRUE);
 
 DROP POLICY IF EXISTS "Admin write locations" ON public.locations;
 CREATE POLICY "Admin write locations"
   ON public.locations FOR ALL
+  TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Public read graph nodes" ON public.graph_nodes;
 CREATE POLICY "Public read graph nodes"
   ON public.graph_nodes FOR SELECT
+  TO anon, authenticated
   USING (active = TRUE);
 
 DROP POLICY IF EXISTS "Admin write graph nodes" ON public.graph_nodes;
 CREATE POLICY "Admin write graph nodes"
   ON public.graph_nodes FOR ALL
+  TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Public read graph edges" ON public.graph_edges;
 CREATE POLICY "Public read graph edges"
   ON public.graph_edges FOR SELECT
+  TO anon, authenticated
   USING (TRUE);
 
 DROP POLICY IF EXISTS "Admin write graph edges" ON public.graph_edges;
 CREATE POLICY "Admin write graph edges"
   ON public.graph_edges FOR ALL
+  TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Public read active blocked paths" ON public.blocked_paths;
 CREATE POLICY "Public read active blocked paths"
   ON public.blocked_paths FOR SELECT
+  TO anon, authenticated
   USING (is_active = TRUE);
 
 DROP POLICY IF EXISTS "Admin manage blocked paths" ON public.blocked_paths;
 CREATE POLICY "Admin manage blocked paths"
   ON public.blocked_paths FOR ALL
+  TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
