@@ -4,7 +4,7 @@
 
 RAAHI is a full-stack intelligent campus navigation system built with **React 19**, **React Leaflet**, **Tailwind CSS**, **Motion for React**, **Python Flask**, custom **Graph Data Structures & Algorithms**, and **Supabase PostgreSQL / Authentication**.
 
-> **Important Notice:** The included campus dataset (`28` nodes, `47` pathways) is an **explicitly labelled demonstration campus** using local metric coordinates (`L.CRS.Simple`). Route previews are **simulated** (no live GPS tracking), and live Supabase cloud verification remains pending project credentials.
+> **Important Notice:** The included campus dataset (`28` nodes, `47` pathways) is an **explicitly labelled demonstration campus** using local metric coordinates (`L.CRS.Simple`). Route previews are **simulated** (no live GPS tracking). Live Supabase PostgreSQL persistence, Row Level Security (RLS), and confirmed-account authentication are verified; email inbox delivery for new signups/password resets requires manual inbox verification when using Supabase's default email provider.
 
 ---
 
@@ -31,10 +31,10 @@ RAAHI is a full-stack intelligent campus navigation system built with **React 19
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | React 19, Vite 6, Tailwind CSS 4, Motion for React, React Router 7, React Leaflet 5, Leaflet, Lucide React, Supabase JS SDK |
-| **Backend** | Python 3.13, Flask 3.1, Flask-CORS, Flask-Limiter, PyJWT (with cryptography), HTTPX, Gunicorn |
+| **Frontend** | React 19, Vite 6 (route lazy-loading + vendor chunking), Tailwind CSS 4, Motion for React, React Router 7, React Leaflet 5, Leaflet, Lucide React, Self-hosted `@fontsource` fonts (Inter, Space Grotesk, IBM Plex Mono), Supabase JS SDK |
+| **Backend** | Python 3.13, Flask 3.1, Flask-CORS, Flask-Limiter (Redis-ready), PyJWT (with cryptography), HTTPX, Gunicorn |
 | **Database & Auth** | Supabase PostgreSQL (Row Level Security), Supabase Authentication |
-| **Testing** | Pytest (35 backend tests), Vitest & React Testing Library (13 frontend tests), Playwright Chromium (8-viewport E2E) |
+| **Testing** | Pytest (40 backend tests), Vitest 4 & React Testing Library (13 frontend tests), Playwright Chromium (8-viewport E2E + live auth E2E) |
 
 ---
 
@@ -104,8 +104,13 @@ npm run dev
 ```
 Frontend runs at `http://localhost:5173`.
 
-### 3. Supabase Configuration (Optional for Guest Mode)
-See [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for step-by-step instructions to execute `database/schema.sql`, `database/policies.sql`, and `database/seed.sql` and configure `.env` / `.env.local`.
+### 3. Supabase & Security Configuration (Optional for Guest Mode)
+See [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) to execute `database/setup.sql` and `database/migrations/phase10_security_hardening.sql` and configure `.env` / `.env.local`.
+
+### 4. Security & Deployment Guides
+- [`docs/SECURITY.md`](docs/SECURITY.md) — Authentication, RLS, headers, CSP, and validation controls.
+- [`docs/RATE_LIMITING.md`](docs/RATE_LIMITING.md) — Flask-Limiter thresholds, Redis setup, and `TRUSTED_PROXY_COUNT`.
+- [`docs/PRODUCTION_CHECKLIST.md`](docs/PRODUCTION_CHECKLIST.md) — Netlify (`frontend/netlify.toml`), Render (`render.yaml`), Supabase, and managed Redis deployment checklist.
 
 ---
 
@@ -120,9 +125,12 @@ Full endpoint specifications, request/response schemas, and an importable Postma
 ## Testing
 
 ```powershell
-# Backend (35 pytest tests)
+# Backend (40 pytest tests)
 Set-Location "backend"
 .\.venv\Scripts\python.exe -m pytest -v
+
+# Live Supabase verification (requires backend/.env and backend/.env.test.local)
+.\.venv\Scripts\python.exe scripts\verify_live_supabase.py
 
 # Frontend (ESLint, 13 Vitest tests, Production Build)
 Set-Location "frontend"
@@ -138,7 +146,7 @@ npm run build
 - **Limitations:**
   - Uses a fictional demonstration campus (`demo_campus.json`) with local metric coordinates rather than verified real-world GIS coordinates.
   - Route replay is a simulated preview with no live GPS tracking.
-  - Live Supabase database/authentication integration requires entering your own project credentials locally.
+  - Email inbox delivery for signup confirmation / password resets requires configuring custom SMTP or verifying delivery in a personal inbox.
 - **Future Improvements:**
   - Import verified real-world campus GIS geojson/coordinates.
-  - Complete Phase 10–12 production security hardening (Redis-backed rate limiting) and cloud deployment (Netlify + Render).
+  - Complete production cloud deployment (Netlify + Render + managed Redis).

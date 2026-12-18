@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { MotionProvider } from './animations/MotionProvider'
 import { AuthProvider } from './context/AuthContext'
@@ -8,39 +8,48 @@ import { useAuth } from './hooks/useAuth'
 import { useTheme } from './hooks/useTheme'
 import { apiClient } from './services/apiClient'
 import AppShell from './layouts/AppShell'
-import AlgorithmLabPage from './pages/AlgorithmLabPage'
-import AuthPage from './pages/AuthPage'
-import ExplorePage from './pages/ExplorePage'
-import FavouritesPage from './pages/FavouritesPage'
-import HistoryPage from './pages/HistoryPage'
-import NavigatePage from './pages/NavigatePage'
-import ProfilePage from './pages/ProfilePage'
-import SavedRoutesPage from './pages/SavedRoutesPage'
-import SettingsPage from './pages/SettingsPage'
 import WelcomePage from './pages/WelcomePage'
+
+const AlgorithmLabPage = lazy(() => import('./pages/AlgorithmLabPage'))
+const AuthPage = lazy(() => import('./pages/AuthPage'))
+const ExplorePage = lazy(() => import('./pages/ExplorePage'))
+const FavouritesPage = lazy(() => import('./pages/FavouritesPage'))
+const HistoryPage = lazy(() => import('./pages/HistoryPage'))
+const NavigatePage = lazy(() => import('./pages/NavigatePage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const SavedRoutesPage = lazy(() => import('./pages/SavedRoutesPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<WelcomePage />} />
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
-      <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
-      <Route path="/reset-password" element={<AuthPage mode="reset" />} />
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-secondary)] font-mono-tech text-xs tracking-widest uppercase">
+          Loading RAAHI module...
+        </div>
+      }
+    >
+      <Routes>
+        <Route path="/" element={<WelcomePage />} />
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/register" element={<AuthPage mode="register" />} />
+        <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
+        <Route path="/reset-password" element={<AuthPage mode="reset" />} />
 
-      <Route element={<AppShell />}>
-        <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/navigate" element={<NavigatePage />} />
-        <Route path="/favourites" element={<FavouritesPage />} />
-        <Route path="/saved-routes" element={<SavedRoutesPage />} />
-        <Route path="/history" element={<HistoryPage />} />
-        <Route path="/algorithm-lab" element={<AlgorithmLabPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-      </Route>
+        <Route element={<AppShell />}>
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/navigate" element={<NavigatePage />} />
+          <Route path="/favourites" element={<FavouritesPage />} />
+          <Route path="/saved-routes" element={<SavedRoutesPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/algorithm-lab" element={<AlgorithmLabPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   )
 }
 
